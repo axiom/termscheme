@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="color-scheme" content="light dark">
 		<title>Terminal color scheme builder</title>
 		<meta name="description" content="Build a color scheme for your terminal. Preview it and download an X resources file.">
 		<meta name="author" content="Johannes Martinsson">
@@ -12,24 +13,44 @@
 		<style>
 			:root {
 				color-scheme: light dark;
-				--page-background: light-dark(#cacaca, #181818);
-				--text-color: light-dark(#555, #d2d2d2);
-				--heading-color: light-dark(#333, #f0f0f0);
-				--group-background: light-dark(#ebebeb, #252525);
-				--border-color: light-dark(#e7e7e7, #444);
-				--subtle-border-color: light-dark(#ddd, #3d3d3d);
-				--input-border: light-dark(#bbb, #666);
-				--input-background: light-dark(#fff, #303030);
-				--input-color: light-dark(#333, #f0f0f0);
-				--button-background: light-dark(#555, #444);
-				--button-hover: light-dark(#333, #606060);
-				--focus-color: light-dark(#1769aa, #75baff);
-				--error-color: light-dark(#b42318, #ff8177);
-				--footer-color: light-dark(#777, #aaa);
-				--link-color: light-dark(#0645ad, #8ab4f8);
+				--page-background: #cacaca;
+				--text-color: #555;
+				--heading-color: #333;
+				--group-background: #ebebeb;
+				--border-color: #e7e7e7;
+				--subtle-border-color: #ddd;
+				--input-border: #767676;
+				--input-background: #fff;
+				--input-color: #333;
+				--button-background: #555;
+				--button-hover: #333;
+				--focus-color: #1769aa;
+				--error-color: #b42318;
+				--footer-color: #555;
+				--link-color: #0645ad;
 				font-family: system-ui, sans-serif;
 				font-synthesis: none;
 				text-rendering: optimizeLegibility;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--page-background: #181818;
+					--text-color: #d2d2d2;
+					--heading-color: #f0f0f0;
+					--group-background: #252525;
+					--border-color: #444;
+					--subtle-border-color: #3d3d3d;
+					--input-border: #aaa;
+					--input-background: #303030;
+					--input-color: #f0f0f0;
+					--button-background: #444;
+					--button-hover: #606060;
+					--focus-color: #75baff;
+					--error-color: #ff8177;
+					--footer-color: #aaa;
+					--link-color: #8ab4f8;
+				}
 			}
 
 			* {
@@ -119,6 +140,7 @@
 
 			.color-control {
 				display: flex;
+				flex-wrap: wrap;
 				align-items: center;
 				justify-content: space-between;
 				gap: 0.4rem;
@@ -165,6 +187,21 @@
 			input[aria-invalid="true"] {
 				border-color: var(--error-color);
 				outline-color: var(--error-color);
+			}
+
+			.color-error {
+				flex-basis: 100%;
+				margin: 0;
+				color: var(--error-color);
+			}
+
+			.visually-hidden {
+				position: absolute;
+				clip-path: inset(50%);
+				overflow: hidden;
+				width: 1px;
+				height: 1px;
+				white-space: nowrap;
 			}
 
 			.scheme-controls {
@@ -249,6 +286,20 @@
 					font-size: 0.9rem;
 				}
 			}
+
+			@media (pointer: coarse) {
+				input[type="color"], input[type="text"], button {
+					min-height: 44px;
+				}
+
+				input[type="color"] {
+					min-width: 44px;
+				}
+
+				input[type="text"], .hex-value {
+					font-size: 1rem !important;
+				}
+			}
 		</style>
 	</head>
 	<body>
@@ -264,7 +315,7 @@
 
 			<section aria-labelledby="preview-heading">
 				<h2 id="preview-heading">Live preview</h2>
-				<div class="terminal" id="terminal" aria-label="Preview of the terminal color scheme">
+				<div class="terminal" id="terminal">
 					<span class="foreground">Normal text.</span>
 					<span class="color0">color0 (black)</span>
 					<span class="color8">color8 (black)</span>
@@ -287,6 +338,8 @@
 			</section>
 
 			<form id="scheme-form">
+				<p id="hex-hint" class="note">Enter colors as a # followed by six hexadecimal digits, for example #232323.</p>
+				<div id="validation-status" class="visually-hidden" role="status"></div>
 				<section class="color-section" aria-labelledby="special-colors-heading">
 					<h2 id="special-colors-heading">Background and foreground</h2>
 					<div class="special-colors">
@@ -371,6 +424,7 @@
 			<section class="output-section" aria-labelledby="output-heading">
 				<h2 id="output-heading">Xresources output</h2>
 				<p class="note">This text updates as you change the colors and can also be copied directly.</p>
+				<p id="output-status" class="note" hidden>Some color values are incomplete or invalid. The output shows the last complete scheme.</p>
 				<textarea id="output" aria-label="Generated Xresources text" rows="20" readonly spellcheck="false"></textarea>
 			</section>
 

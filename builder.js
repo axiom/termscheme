@@ -3,9 +3,26 @@ const colorPickers = [...document.querySelectorAll("[data-color-picker]")];
 const output = document.querySelector("#output");
 const schemeName = document.querySelector("#schemename");
 const form = document.querySelector("#scheme-form");
+const outputStatus = document.querySelector("#output-status");
+const validationStatus = document.querySelector("#validation-status");
+let announceTimer;
 
 function isHexColor(value) {
 	return /^#[\da-f]{6}$/i.test(value);
+}
+
+function setColorError(input, invalid, announce = false) {
+	const error = document.querySelector(`#${input.id}-error`);
+	input.setAttribute("aria-invalid", String(invalid));
+	input.setAttribute("aria-describedby", invalid ? `hex-hint ${error.id}` : "hex-hint");
+	error.hidden = !invalid;
+	clearTimeout(announceTimer);
+	validationStatus.textContent = "";
+	if (invalid && announce) {
+		announceTimer = window.setTimeout(() => {
+			validationStatus.textContent = `${input.labels[0].textContent}: ${error.textContent}`;
+		}, 500);
+	}
 }
 
 function updatePreview() {
@@ -21,7 +38,6 @@ function updatePreview() {
 
 	for (const input of colorValues) {
 		const value = input.value;
-		input.setAttribute("aria-invalid", String(!isHexColor(value)));
 		if (isHexColor(value)) {
 			document.querySelectorAll(`.${input.dataset.colorValue}`).forEach((sample) => {
 				sample.style.color = value;
@@ -29,8 +45,13 @@ function updatePreview() {
 		}
 	}
 
-	if (colorValues.every((input) => isHexColor(input.value))) {
+	const complete = colorValues.every((input) => isHexColor(input.value));
+	outputStatus.hidden = complete;
+	if (complete) {
+		output.removeAttribute("aria-describedby");
 		output.value = buildXresources();
+	} else {
+		output.setAttribute("aria-describedby", "output-status");
 	}
 }
 
@@ -79,30 +100,37 @@ for (const picker of colorPickers) {
 
 	picker.addEventListener("input", () => {
 		valueInput.value = picker.value;
-		valueInput.setAttribute("aria-invalid", "false");
+		setColorError(valueInput, false);
 		updatePreview();
 	});
 }
 
 for (const input of colorValues) {
 	const picker = document.querySelector(`[data-color-picker="${input.dataset.colorValue}"]`);
+	const error = document.createElement("p");
+	error.id = `${input.id}-error`;
+	error.className = "color-error";
+	error.textContent = "Error: Enter a # followed by six hexadecimal digits.";
+	error.hidden = true;
+	input.closest(".color-control").append(error);
+	setColorError(input, false);
 
 	input.addEventListener("input", () => {
 		const valid = isHexColor(input.value);
-		input.setAttribute("aria-invalid", String(!valid));
 		if (valid) {
 			picker.value = input.value;
-			updatePreview();
+			setColorError(input, false);
 		}
+		updatePreview();
 	});
 
 	input.addEventListener("blur", () => {
 		if (!isHexColor(input.value)) {
-			input.value = picker.value;
-			input.setAttribute("aria-invalid", "false");
-			updatePreview();
+			setColorError(input, true, true);
 		}
 	});
+
+	input.addEventListener("invalid", () => setColorError(input, true));
 }
 
 schemeName.addEventListener("input", updatePreview);
