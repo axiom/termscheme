@@ -72,6 +72,7 @@
 
 			h1, h2 {
 				color: var(--heading-color);
+				text-wrap: balance;
 			}
 
 			h1 {
@@ -268,9 +269,24 @@
 				color: var(--link-color);
 			}
 
+			a, code {
+				overflow-wrap: anywhere;
+			}
+
 			@media (max-width: 560px) {
 				body {
 					padding: 1.25rem 0.75rem;
+				}
+
+				.terminal {
+					display: grid;
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					column-gap: 0.5rem;
+					font-size: 0.8rem;
+				}
+
+				.terminal .foreground {
+					grid-column: 1 / -1;
 				}
 
 				.special-colors,
@@ -285,6 +301,15 @@
 				.color-control {
 					font-size: 0.9rem;
 				}
+
+				.scheme-controls {
+					align-items: stretch;
+					flex-direction: column;
+				}
+
+				.scheme-name input {
+					width: 100%;
+				}
 			}
 
 			@media (pointer: coarse) {
@@ -296,7 +321,7 @@
 					min-width: 44px;
 				}
 
-				input[type="text"], .hex-value {
+				input[type="text"], .hex-value, #output {
 					font-size: 1rem !important;
 				}
 			}
